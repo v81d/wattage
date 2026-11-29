@@ -125,43 +125,49 @@ private class DeviceInfoSection: Gtk.Box {
 
     public void update (
         ArrayList<DeviceInfoSectionData.DeviceProperty> properties) {
+        // all of the current properties
         HashSet<string> current_names = new HashSet<string>();
-
         foreach (DeviceInfoSectionData.DeviceProperty property in properties) {
             current_names.add (property.name);
-
-            Adw.ActionRow ? row = this.rows_by_name.get (property.name); // get the action row corresponding to the property
-
-            if (row == null) { // if the row does not exist yet, add it
-                row = new Adw.ActionRow ();
-                row.set_title (property.name);
-                row.set_subtitle (property.value);
-                row.set_subtitle_selectable (true);
-                row.set_css_classes ({"property", "monospace"});
-
-                this.list.append (row);
-                this.rows_by_name.set (property.name, row);
-            } else if (row.get_subtitle () != property.value) { // if the value changed, update the row subtitle
-                row.set_subtitle (property.value);
-            }
         }
 
-        ArrayList<string> removed_names = new ArrayList<string> ();
-
+        // all rows that no longer exist
+        HashSet<string> removed_names = new HashSet<string>();
         foreach (string name in this.rows_by_name.keys) {
             if (!current_names.contains (name)) {
                 removed_names.add (name);
             }
         }
 
+        // remove stale rows
         foreach (string name in removed_names) {
-            Adw.ActionRow ? row = this.rows_by_name.get (name);
+            Adw.ActionRow? row = this.rows_by_name.get (name);
 
             if (row != null) {
                 this.list.remove (row);
             }
 
             this.rows_by_name.unset (name);
+        }
+
+        for (int i = 0; i < properties.size; i++) {
+            DeviceInfoSectionData.DeviceProperty property = properties.get (i);
+            Adw.ActionRow? row = this.rows_by_name.get (property.name);
+
+            if (row == null) {
+                // add the new row in
+                row = new Adw.ActionRow ();
+                row.set_title (property.name);
+                row.set_subtitle (property.value);
+                row.set_subtitle_selectable (true);
+                row.set_css_classes ({"property", "monospace"});
+
+                this.list.insert (row, i);
+                this.rows_by_name.set (property.name, row);
+            } else if (row.get_subtitle () != property.value) {
+                // update the data
+                row.set_subtitle (property.value);
+            }
         }
     }
 }
