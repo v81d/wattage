@@ -677,6 +677,11 @@ public class Wattage.Window: Adw.ApplicationWindow {
                 this.sidebar_spinner.set_visible (false);
 
                 if (!load_succeeded) { // don't erase anything valid if the load failed
+                    if (!this.has_loaded_device_list) {
+                        this.device_list_empty_status.set_visible (true);
+                        this.device_info_empty_status.set_visible (true);
+                    }
+
                     return false;
                 }
 
