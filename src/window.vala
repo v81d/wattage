@@ -29,8 +29,8 @@ using NumericToolkit;
 /* Define the class `DeviceRow`, which inherits from `Gtk.ListBoxRow`.
  * Used as a constructor for a single row in the device list sidebar.
  */
-private class DeviceRow : Gtk.ListBoxRow {
-    public DeviceObject device { get; private set; }
+private class DeviceRow: Gtk.ListBoxRow {
+    public DeviceObject device {get; private set;}
 
     private Adw.ActionRow action_row;
     private Gtk.Image icon;
@@ -52,7 +52,7 @@ private class DeviceRow : Gtk.ListBoxRow {
         double ? charge = calculate_percentage (
             device.energy,
             device.energy_full
-        );
+            );
 
         if (charge == null || charge < 0 || charge > 100) {
             return "battery-missing-symbolic";
@@ -96,15 +96,15 @@ private class DeviceRow : Gtk.ListBoxRow {
 /* This class inherits from `Gtk.Box`.
  * Used as a constructor for a single section in the device information view.
  */
-private class DeviceInfoSection : Gtk.Box {
-    public string title { get; private set; }
+private class DeviceInfoSection: Gtk.Box {
+    public string title {get; private set;}
 
-    private Gtk.ListBox list { private get; private set; }
+    private Gtk.ListBox list {private get; private set;}
     private HashMap<string, Adw.ActionRow> rows_by_name =
         new HashMap<string, Adw.ActionRow> ();
 
     public DeviceInfoSection (string title,
-                              ArrayList<DeviceInfoSectionData.DeviceProperty> properties) {
+        ArrayList<DeviceInfoSectionData.DeviceProperty> properties) {
         this.title = title;
         this.set_orientation (Gtk.Orientation.VERTICAL);
         this.set_spacing (12);
@@ -123,7 +123,8 @@ private class DeviceInfoSection : Gtk.Box {
         this.update (properties);
     }
 
-    public void update (ArrayList<DeviceInfoSectionData.DeviceProperty> properties) {
+    public void update (
+        ArrayList<DeviceInfoSectionData.DeviceProperty> properties) {
         HashSet<string> current_names = new HashSet<string>();
 
         foreach (DeviceInfoSectionData.DeviceProperty property in properties) {
@@ -136,7 +137,7 @@ private class DeviceInfoSection : Gtk.Box {
                 row.set_title (property.name);
                 row.set_subtitle (property.value);
                 row.set_subtitle_selectable (true);
-                row.set_css_classes ({ "property", "monospace" });
+                row.set_css_classes ({"property", "monospace"});
 
                 this.list.append (row);
                 this.rows_by_name.set (property.name, row);
@@ -167,8 +168,8 @@ private class DeviceInfoSection : Gtk.Box {
 
 private class DeviceInfoSectionData {
     public class DeviceProperty {
-        public string name { get; set; }
-        public string value { get; set; }
+        public string name {get; set;}
+        public string value {get; set;}
 
         public DeviceProperty (string name, string value) {
             this.name = name;
@@ -176,8 +177,8 @@ private class DeviceInfoSectionData {
         }
     }
 
-    public string title { get; private set; }
-    public ArrayList<DeviceProperty> properties { get; private set; }
+    public string title {get; private set;}
+    public ArrayList<DeviceProperty> properties {get; private set;}
 
     public DeviceInfoSectionData (string title) {
         this.title = title;
@@ -186,12 +187,12 @@ private class DeviceInfoSectionData {
 
     public void set (string name, string ? val) {
         if (val !=
-            null) { this.properties.add (new DeviceProperty (name, val)); }
+            null) {this.properties.add (new DeviceProperty (name, val));}
     }
 }
 
 [GtkTemplate (ui = "/io/github/v81d/Wattage/window.ui")]
-public class Wattage.Window : Adw.ApplicationWindow {
+public class Wattage.Window: Adw.ApplicationWindow {
     // Bind template children to variables
     [GtkChild] unowned Adw.ToastOverlay main_toast_overlay;
     [GtkChild] unowned Adw.Spinner sidebar_spinner;
@@ -209,6 +210,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
     private DeviceProber device_prober;
     private int selected_device_index = -1;
+    private string? selected_device_path = null;
     private ArrayList<DeviceInfoSection> device_info_sections = new ArrayList<DeviceInfoSection> ();
 
     // Preferences and user settings
@@ -254,11 +256,13 @@ public class Wattage.Window : Adw.ApplicationWindow {
                 DeviceRow device_row = (DeviceRow) row;
 
                 // do not reload the device if its already selected
-                if (this.selected_device_index == device_row.get_index ()) {
+                if (this.selected_device_path ==
+                device_row.device.object_path) {
                     return;
                 }
 
                 this.selected_device_index = device_row.get_index ();
+                this.selected_device_path = device_row.device.object_path;
                 this.device_info_empty_status.set_visible (false);
                 this.device_history_action.set_enabled (true);
                 this.load_device_info (device_row.device);
@@ -272,7 +276,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
     construct {
         SimpleAction preferences_action = new SimpleAction ("preferences",
             null
-        );
+            );
         preferences_action.activate.connect (this.on_preferences_action);
         this.add_action (preferences_action);
 
@@ -284,21 +288,21 @@ public class Wattage.Window : Adw.ApplicationWindow {
             new SimpleAction ("select_next_device", null);
         select_next_device_action.activate.connect (
             this.on_select_next_device_action
-        );
+            );
         this.add_action (select_next_device_action);
 
         SimpleAction select_previous_device_action =
             new SimpleAction ("select_previous_device", null);
         select_previous_device_action.activate.connect (
             this.on_select_previous_device_action
-        );
+            );
         this.add_action (select_previous_device_action);
 
         this.device_history_action = new SimpleAction ("device_history", null);
         this.device_history_action.set_enabled (false);
         this.device_history_action.activate.connect (
             this.on_device_history_action
-        );
+            );
         this.add_action (this.device_history_action);
     }
 
@@ -366,17 +370,17 @@ public class Wattage.Window : Adw.ApplicationWindow {
         try {
             this.preferences_dialog_builder.add_from_resource (
                 "/io/github/v81d/Wattage/preferences-dialog.ui"
-            );
+                );
         } catch (Error e) {
             stderr.printf ("Could not open preferences dialog: %s\n",
                 e.message
-            );
+                );
         }
 
         // Trivial devices switch
         Adw.SwitchRow trivial_devices_switch =
             this.preferences_dialog_builder.get_object (
-                "trivial_devices_switch"
+            "trivial_devices_switch"
             ) as Adw.SwitchRow;
         trivial_devices_switch.set_active (this.trivial_devices);
         trivial_devices_switch.notify["active"].connect (() => {
@@ -389,7 +393,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
         // Auto-refresh switch
         Adw.SwitchRow auto_refresh_switch =
             this.preferences_dialog_builder.get_object (
-                "auto_refresh_switch"
+            "auto_refresh_switch"
             ) as Adw.SwitchRow;
         auto_refresh_switch.set_active (this.auto_refresh);
 
@@ -414,7 +418,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
         // Auto-refresh delay
         Adw.SpinRow auto_refresh_cooldown_row =
             this.preferences_dialog_builder.get_object (
-                "auto_refresh_cooldown_row"
+            "auto_refresh_cooldown_row"
             ) as Adw.SpinRow;
         auto_refresh_cooldown_row.set_value (this.auto_refresh_cooldown);
 
@@ -435,16 +439,16 @@ public class Wattage.Window : Adw.ApplicationWindow {
         // Energy unit
         Adw.ComboRow energy_unit_row =
             this.preferences_dialog_builder.get_object (
-                "energy_unit"
+            "energy_unit"
             ) as Adw.ComboRow;
         Gtk.StringList energy_units =
             (Gtk.StringList) energy_unit_row.get_model ();
         energy_unit_row.set_selected (get_string_list_index (energy_units,
             this.energy_unit
-        )); // tried to use `.find()` but the compiler keeps saying it doesn't exist for some reason :(
+            )); // tried to use `.find()` but the compiler keeps saying it doesn't exist for some reason :(
         energy_unit_row.notify["selected"].connect (() => {
             string selected_unit =
-                energy_units.get_string (energy_unit_row.get_selected ());
+            energy_units.get_string (energy_unit_row.get_selected ());
             this.settings.set_string ("energy-unit", selected_unit);
             this.energy_unit = selected_unit;
             this.load_device_list ();
@@ -453,16 +457,16 @@ public class Wattage.Window : Adw.ApplicationWindow {
         // Power unit
         Adw.ComboRow power_unit_row =
             this.preferences_dialog_builder.get_object (
-                "power_unit"
+            "power_unit"
             ) as Adw.ComboRow;
         Gtk.StringList power_units =
             (Gtk.StringList) power_unit_row.get_model ();
         power_unit_row.set_selected (get_string_list_index (power_units,
             this.power_unit
-        ));
+            ));
         power_unit_row.notify["selected"].connect (() => {
             string selected_unit =
-                power_units.get_string (power_unit_row.get_selected ());
+            power_units.get_string (power_unit_row.get_selected ());
             this.settings.set_string ("power-unit", selected_unit);
             this.power_unit = selected_unit;
             this.load_device_list ();
@@ -471,16 +475,16 @@ public class Wattage.Window : Adw.ApplicationWindow {
         // Voltage unit
         Adw.ComboRow voltage_unit_row =
             this.preferences_dialog_builder.get_object (
-                "voltage_unit"
+            "voltage_unit"
             ) as Adw.ComboRow;
         Gtk.StringList voltage_units =
             (Gtk.StringList) voltage_unit_row.get_model ();
         voltage_unit_row.set_selected (get_string_list_index (voltage_units,
             this.voltage_unit
-        ));
+            ));
         voltage_unit_row.notify["selected"].connect (() => {
             string selected_unit =
-                voltage_units.get_string (voltage_unit_row.get_selected ());
+            voltage_units.get_string (voltage_unit_row.get_selected ());
             this.settings.set_string ("voltage-unit", selected_unit);
             this.voltage_unit = selected_unit;
             this.load_device_list ();
@@ -500,7 +504,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
         Gtk.ScrolledWindow scrolled_window = new Gtk.ScrolledWindow ();
         scrolled_window.set_policy (Gtk.PolicyType.NEVER,
             Gtk.PolicyType.AUTOMATIC
-        );
+            );
         toolbar_view.set_content (scrolled_window);
 
         Adw.Clamp clamp = new Adw.Clamp ();
@@ -510,7 +514,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
         this.device_history_main_box = new Gtk.Box (Gtk.Orientation.VERTICAL,
             24
-        );
+            );
         this.device_history_main_box.set_margin_start (12);
         this.device_history_main_box.set_margin_end (12);
         this.device_history_main_box.set_margin_top (12);
@@ -534,63 +538,67 @@ public class Wattage.Window : Adw.ApplicationWindow {
         this.device_history_type_combo.set_title (_("Type"));
         this.device_history_type_combo.set_subtitle (_(
             "The type of history to display."
-        ));
+            ));
         this.device_history_type_combo.add_css_class ("combo");
 
-        Gtk.StringList types = new Gtk.StringList ({ _("Rate"), _("Charge") });
+        Gtk.StringList types = new Gtk.StringList ({_("Rate"), _("Charge")});
         this.device_history_type_combo.set_model (types);
         options_group.add (this.device_history_type_combo);
 
         // History timespan
         this.device_history_timespan_spin = new Adw.SpinRow.with_range (5,
             14400, 1
-        );
+            );
         this.device_history_timespan_spin.set_title (_("Timespan"));
         this.device_history_timespan_spin.set_subtitle (_(
             "The timespan, in minutes, to return history data from."
-        ));
+            ));
         options_group.add (this.device_history_timespan_spin);
 
         // History resolution
         this.device_history_resolution_spin = new Adw.SpinRow.with_range (1,
             720, 1
-        );
+            );
         this.device_history_resolution_spin.set_title (_("Resolution"));
         this.device_history_resolution_spin.set_subtitle (_(
             "The approximate number of history points to return."
-        ));
+            ));
         options_group.add (this.device_history_resolution_spin);
 
         this.device_history_type_handler_id =
             this.device_history_type_combo.notify["selected"].connect (() => {
             string selected_type =
-                this.device_history_type_combo.get_selected () ==
-                0 ? "rate" : "charge";
+            this.device_history_type_combo.get_selected () ==
+            0 ? "rate" : "charge";
             this.settings.set_string ("history-type", selected_type);
             this.history_type = selected_type;
 
-            if (this.device_list.get_row_at_index (this.selected_device_index) != null) {
+            if (this.device_list.get_row_at_index (
+                this.selected_device_index) != null) {
                 DeviceRow row =
-                    this.device_list.get_row_at_index (this.selected_device_index) as DeviceRow;
-                this.load_history_widgets (row.device, this.device_history_main_box,
-                    this.device_history_box);
+                this.device_list.get_row_at_index (
+                    this.selected_device_index) as DeviceRow;
+                this.load_history_widgets (row.device,
+                this.device_history_main_box,
+                this.device_history_box);
             }
         });
 
         this.device_history_timespan_handler_id =
             this.device_history_timespan_spin.notify["value"].connect (() => {
             uint timespan =
-                (uint) this.device_history_timespan_spin.get_value ();
+            (uint) this.device_history_timespan_spin.get_value ();
             this.settings.set_uint ("history-timespan", timespan);
             this.history_timespan = timespan;
 
-            if (this.device_list.get_row_at_index (this.selected_device_index) != null) {
+            if (this.device_list.get_row_at_index (
+                this.selected_device_index) != null) {
                 DeviceRow row =
-                    this.device_list.get_row_at_index (
-                        this.selected_device_index
+                this.device_list.get_row_at_index (
+                    this.selected_device_index
                     ) as DeviceRow;
                 this.load_history_widgets (row.device,
-                    this.device_history_main_box, this.device_history_box
+                this.device_history_main_box, this.device_history_box
                 );
             }
         });
@@ -598,17 +606,18 @@ public class Wattage.Window : Adw.ApplicationWindow {
         this.device_history_resolution_handler_id =
             this.device_history_resolution_spin.notify["value"].connect (() => {
             uint resolution =
-                (uint) this.device_history_resolution_spin.get_value ();
+            (uint) this.device_history_resolution_spin.get_value ();
             this.settings.set_uint ("history-resolution", resolution);
             this.history_resolution = resolution;
 
-            if (this.device_list.get_row_at_index (this.selected_device_index) != null) {
+            if (this.device_list.get_row_at_index (
+                this.selected_device_index) != null) {
                 DeviceRow row =
-                    this.device_list.get_row_at_index (
-                        this.selected_device_index
+                this.device_list.get_row_at_index (
+                    this.selected_device_index
                     ) as DeviceRow;
                 this.load_history_widgets (row.device,
-                    this.device_history_main_box, this.device_history_box
+                this.device_history_main_box, this.device_history_box
                 );
             }
         });
@@ -617,13 +626,14 @@ public class Wattage.Window : Adw.ApplicationWindow {
     private void on_preferences_action () {
         Adw.PreferencesDialog preferences_dialog =
             this.preferences_dialog_builder.get_object (
-                "preferences_dialog"
+            "preferences_dialog"
             ) as Adw.PreferencesDialog;
         preferences_dialog.present (this);
     }
 
-    private static void add_section_metric (DeviceInfoSectionData section, double ? val,
-                                            string label, string unit) {
+    private static void add_section_metric (DeviceInfoSectionData section,
+        double ? val,
+        string label, string unit) {
         if (val != null) {
             double ? converted = si_convert (val, unit);
             if (converted != null) {
@@ -673,16 +683,17 @@ public class Wattage.Window : Adw.ApplicationWindow {
                 this.has_loaded_device_list = true;
 
                 DeviceRow ? selected =
-                    this.device_list.get_selected_row () as DeviceRow;
+                this.device_list.get_selected_row () as DeviceRow;
                 string ? selected_path = selected !=
-                                         null ? selected.device.object_path : null;
+                null ? selected.device.object_path : null;
 
                 ArrayList<DeviceRow> old_rows = new ArrayList<DeviceRow> ();
                 HashMap<string, DeviceRow> rows_by_path = new HashMap<string,
-                                                                      DeviceRow> ();
+                DeviceRow> ();
 
                 Gtk.ListBoxRow ? child;
-                for (int i = 0; (child = this.device_list.get_row_at_index (i)) != null; i++) {
+                for (int i = 0;
+                (child = this.device_list.get_row_at_index (i)) != null; i++) {
                     if (child is DeviceRow) { // add row to list of old rows
                         DeviceRow row = (DeviceRow) child;
                         old_rows.add (row);
@@ -719,11 +730,13 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     }
                 }
 
-                this.device_list_empty_status.set_visible (current_paths.size == 0);
+                this.device_list_empty_status.set_visible (current_paths.size ==
+                0);
                 if (current_paths.size == 0) {
                     this.device_info_empty_status.set_visible (true);
                     this.device_history_action.set_enabled (false);
                     this.selected_device_index = 0;
+                    this.selected_device_path = null;
                     return false;
                 }
 
@@ -733,12 +746,12 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
                 if (row_to_select == null) {
                     row_to_select =
-                        this.device_list.get_row_at_index (0) as DeviceRow;
+                    this.device_list.get_row_at_index (0) as DeviceRow;
                 }
 
                 if (row_to_select != null) {
                     bool is_same_device = selected_path != null &&
-                                          selected_path == row_to_select.device.object_path;
+                    selected_path == row_to_select.device.object_path;
 
                     if (this.device_list.get_selected_row () != row_to_select) {
                         this.device_list.select_row (row_to_select);
@@ -749,10 +762,11 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     }
 
                     this.selected_device_index = row_to_select.get_index ();
+                    this.selected_device_path =
+                    row_to_select.device.object_path;
                     this.device_info_empty_status.set_visible (false);
                     this.device_history_action.set_enabled (
-                        row_to_select.device.has_history
-                    );
+                    row_to_select.device.has_history);
                 }
 
                 return false;
@@ -761,7 +775,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
     }
 
     private void load_device_info (DeviceObject device,
-                                   bool show_spinner = true) {
+        bool show_spinner = true) {
         uint generation = ++this.load_device_info_generation;
 
         if (show_spinner) {
@@ -770,20 +784,20 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
         new Thread<void>("load-device-info", () => {
             ArrayList<DeviceInfoSectionData> sections =
-                new ArrayList<DeviceInfoSectionData> ();
+            new ArrayList<DeviceInfoSectionData> ();
 
             DeviceInfoSectionData general_info =
-                new DeviceInfoSectionData (_("General Information"));
+            new DeviceInfoSectionData (_("General Information"));
             general_info.set (_("Native Path"), device.native_path);
             general_info.set (_("Object Path"), device.object_path);
             general_info.set (_("Device Type"), device.device_type);
             general_info.set (_("Has History"),
-                device.has_history ? "Yes" : "No"
+            device.has_history ? "Yes" : "No"
             );
             sections.add (general_info);
 
             DeviceInfoSectionData model_details =
-                new DeviceInfoSectionData (_("Model Details"));
+            new DeviceInfoSectionData (_("Model Details"));
             model_details.set (_("Vendor"), device.vendor);
             model_details.set (_("Serial Number"), device.serial);
             model_details.set (_("Model Name"), device.model);
@@ -791,49 +805,49 @@ public class Wattage.Window : Adw.ApplicationWindow {
             sections.add (model_details);
 
             DeviceInfoSectionData health_stats =
-                new DeviceInfoSectionData (_("Health Evaluations"));
+            new DeviceInfoSectionData (_("Health Evaluations"));
 
             if (device.capacity != null) {
                 health_stats.set (_("State of Health"),
-                    "%.03f%%".printf (device.capacity)
+                "%.03f%%".printf (device.capacity)
                 );
             }
 
             if (device.health_description != null) {
                 health_stats.set (_("Device Condition"),
-                    device.health_description
+                device.health_description
                 );
             }
 
             sections.add (health_stats);
 
             DeviceInfoSectionData charging_status =
-                new DeviceInfoSectionData (_("Charging Status"));
+            new DeviceInfoSectionData (_("Charging Status"));
 
             if (device.charge_start_threshold != null) {
                 charging_status.set (_("Charge Start Threshold"),
-                    "%u%%".printf (device.charge_start_threshold)
+                "%u%%".printf (device.charge_start_threshold)
                 );
             }
 
             if (device.charge_end_threshold != null) {
                 charging_status.set (_("Charge End Threshold"),
-                    "%u%%".printf (device.charge_end_threshold)
+                "%u%%".printf (device.charge_end_threshold)
                 );
             }
 
             if (device.charge_cycles != null) {
                 charging_status.set (_("Cycle Count"),
-                    device.charge_cycles.to_string ()
+                device.charge_cycles.to_string ()
                 );
             }
 
             double ? current_charge = calculate_percentage (device.energy,
                 device.energy_full
-            );
+                );
             if (current_charge != null) {
                 charging_status.set (_("Current Charge Percentage"),
-                    "%.03f%%".printf (current_charge)
+                "%.03f%%".printf (current_charge)
                 );
             }
 
@@ -842,7 +856,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
             sections.add (charging_status);
 
             DeviceInfoSectionData time_calculations =
-                new DeviceInfoSectionData (_("Time Calculations"));
+            new DeviceInfoSectionData (_("Time Calculations"));
 
             string ? time_to_empty = seconds_to_hms (device.time_to_empty);
             if (time_to_empty != null) {
@@ -859,14 +873,14 @@ public class Wattage.Window : Adw.ApplicationWindow {
                 device.energy_rate != null &&
                 device.energy_rate > 0 &&
                 device.state == _("Discharging")
-            ) {
+                ) {
                 string ? projected_battery_life =
-                    seconds_to_hms ((int64) (device.energy_full /
-                                             device.energy_rate * 3600)
+                seconds_to_hms ((int64) (device.energy_full /
+                    device.energy_rate * 3600)
                     );
                 if (projected_battery_life != null) {
                     time_calculations.set (_("Projected Battery Life"),
-                        projected_battery_life
+                    projected_battery_life
                     );
                 }
             }
@@ -876,14 +890,14 @@ public class Wattage.Window : Adw.ApplicationWindow {
                 device.energy_rate != null &&
                 device.energy_rate > 0 &&
                 device.state == _("Charging")
-            ) {
+                ) {
                 string ? projected_charging_time =
-                    seconds_to_hms ((int64) (device.energy_full /
-                                             device.energy_rate * 3600)
+                seconds_to_hms ((int64) (device.energy_full /
+                    device.energy_rate * 3600)
                     );
                 if (projected_charging_time != null) {
                     time_calculations.set (_("Projected Charging Time"),
-                        projected_charging_time
+                    projected_charging_time
                     );
                 }
             }
@@ -891,48 +905,48 @@ public class Wattage.Window : Adw.ApplicationWindow {
             sections.add (time_calculations);
 
             DeviceInfoSectionData sensor_readings =
-                new DeviceInfoSectionData (_("Sensor Readings"));
+            new DeviceInfoSectionData (_("Sensor Readings"));
 
             if (device.temperature != null) {
                 sensor_readings.set (_("Temperature"),
-                    "%.03f°C".printf (device.temperature)
+                "%.03f°C".printf (device.temperature)
                 );
             }
 
             sections.add (sensor_readings);
 
             DeviceInfoSectionData energy_metrics =
-                new DeviceInfoSectionData (_("Energy Metrics"));
+            new DeviceInfoSectionData (_("Energy Metrics"));
 
             Window.add_section_metric (energy_metrics,
-                device.energy_full_design,
-                _("Maximum Rated Capacity"), this.energy_unit
+            device.energy_full_design,
+            _("Maximum Rated Capacity"), this.energy_unit
             );
 
             Window.add_section_metric (energy_metrics, device.energy_full,
-                _("Maximum Capacity"), this.energy_unit
+            _("Maximum Capacity"), this.energy_unit
             );
 
             Window.add_section_metric (energy_metrics, device.energy,
-                _("Remaining Energy"), this.energy_unit
+            _("Remaining Energy"), this.energy_unit
             );
 
             Window.add_section_metric (energy_metrics, device.energy_rate,
-                _("Net Energy Rate"), this.power_unit
+            _("Net Energy Rate"), this.power_unit
             );
 
             sections.add (energy_metrics);
 
             DeviceInfoSectionData voltage_stats =
-                new DeviceInfoSectionData (_("Voltage Statistics"));
+            new DeviceInfoSectionData (_("Voltage Statistics"));
 
             if (device.voltage_min_design != null) {
                 double ? converted = si_convert (device.voltage_min_design,
                     this.voltage_unit
-                );
+                    );
                 if (converted != null) {
                     voltage_stats.set (_("Minimum Rated Voltage"),
-                        "%.03f %s".printf (converted, this.voltage_unit)
+                    "%.03f %s".printf (converted, this.voltage_unit)
                     );
                 }
             }
@@ -940,10 +954,10 @@ public class Wattage.Window : Adw.ApplicationWindow {
             if (device.voltage != null) {
                 double ? converted = si_convert (device.voltage,
                     this.voltage_unit
-                );
+                    );
                 if (converted != null) {
                     voltage_stats.set (_("Current Voltage"),
-                        "%.03f %s".printf (converted, this.voltage_unit)
+                    "%.03f %s".printf (converted, this.voltage_unit)
                     );
                 }
             }
@@ -960,7 +974,8 @@ public class Wattage.Window : Adw.ApplicationWindow {
                 }
 
                 ArrayList<string> existing_titles = new ArrayList<string> ();
-                foreach (DeviceInfoSection section in this.device_info_sections) {
+                foreach (DeviceInfoSection section in this.device_info_sections)
+                {
                     existing_titles.add (section.title);
                 }
 
@@ -999,7 +1014,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
                         // Match existing sections by title
                         DeviceInfoSection ? existing_section = null;
                         foreach (DeviceInfoSection s in this.
-                                 device_info_sections) {
+                        device_info_sections) {
                             if (s.title == section.title) {
                                 existing_section = s;
                                 break;
@@ -1021,8 +1036,8 @@ public class Wattage.Window : Adw.ApplicationWindow {
                         }
 
                         DeviceInfoSection s =
-                            new DeviceInfoSection (section.title,
-                                section.properties
+                        new DeviceInfoSection (section.title,
+                            section.properties
                             );
                         this.device_info_box.append (s);
                         this.device_info_sections.add (s);
@@ -1031,7 +1046,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
                 this.content_spinner.set_visible (false);
                 this.device_info_empty_status.set_visible (
-                    this.device_info_sections.size == 0
+                this.device_info_sections.size == 0
                 );
 
                 return false;
@@ -1040,7 +1055,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
     }
 
     private void load_history_widgets (DeviceObject device, Gtk.Box main_box,
-                                       Gtk.Box history_box) {
+        Gtk.Box history_box) {
         uint generation = ++this.load_history_widgets_generation;
 
         // Clear all of the history box's children
@@ -1054,9 +1069,9 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
             try {
                 history_items =
-                    device.upower_proxy.get_history (this.history_type,
-                        this.history_timespan * 60,
-                        this.history_resolution
+                device.upower_proxy.get_history (this.history_type,
+                    this.history_timespan * 60,
+                    this.history_resolution
                     );
             } catch (Error e) {
                 Idle.add (() => {
@@ -1069,7 +1084,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     }
 
                     stderr.printf ("Error getting device history: %s\n",
-                        e.message
+                    e.message
                     );
 
                     Adw.StatusPage status_page = new Adw.StatusPage ();
@@ -1087,7 +1102,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
             }
 
             ArrayList<UPower.HistoryItem ?> history_sorted =
-                new ArrayList<UPower.HistoryItem ?> ();
+            new ArrayList<UPower.HistoryItem ?> ();
             foreach (UPower.HistoryItem item in history_items) {
                 history_sorted.add (item);
             }
@@ -1121,14 +1136,14 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     0,
                     this.history_type ==
                     "charge" ? (double ?) 100 : null
-                );
+                    );
                 drawing_area.set_draw_func ((widget, cr, width,
-                                             height) => graph.draw (cr, width, height)
+                height) => graph.draw (cr, width, height)
                 );
 
                 foreach (UPower.HistoryItem item in history_sorted) {
                     string state =
-                        DeviceProber.stringify_device_state (item.state);
+                    DeviceProber.stringify_device_state (item.state);
                     if (state == null) {
                         continue;
                     }
@@ -1144,30 +1159,30 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     row.set_title (timestamp);
 
                     switch (this.history_type) {
-                        case "rate":
+                        case "rate" :
                             row.set_subtitle ("Rate: %.3f %s (%s)".printf (
                                 si_convert (val, this.power_unit),
                                 this.power_unit,
                                 state.down ()
-                            ));
+                                ));
                             break;
-                        case "charge":
+                        case "charge" :
                             row.set_subtitle ("Charge: %.3f%% (%s)".printf (val,
                                 state.down ()
-                            ));
+                                ));
                             break;
                     }
 
                     string icon_name = "battery-missing-symbolic";
 
                     switch (item.state) {
-                        case 1:
+                        case 1 :
                             icon_name = "battery-full-charged-symbolic";
                             break;
-                        case 2:
+                        case 2 :
                             icon_name = "battery-low-symbolic";
                             break;
-                        case 3:
+                        case 3 :
                             icon_name = "battery-empty-symbolic";
                             break;
                         case 4:
@@ -1186,14 +1201,14 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     row.add_prefix (icon);
 
                     Gtk.Label placement_label =
-                        new Gtk.Label (count.to_string ());
+                    new Gtk.Label (count.to_string ());
                     placement_label.add_css_class ("monospace");
                     row.add_suffix (placement_label);
 
                     expander_row.add_row (row);
 
                     double x = (double) item.time -
-                               (double) history_sorted.get (0).time;
+                    (double) history_sorted.get (0).time;
                     double y = val;
 
                     graph.plot (x, y);
@@ -1201,19 +1216,20 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
                 if (count == 0) {
                     Gtk.Label label =
-                        new Gtk.Label (_(
-                            "No history entries available within the configured timespan and resolution."));
+                    new Gtk.Label (_(
+                        "No history entries available within the configured timespan and resolution."));
                     label.set_halign (Gtk.Align.START);
                     history_box.append (label);
                 } else {
-                    Gtk.Box result_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 18);
+                    Gtk.Box result_box = new Gtk.Box (Gtk.Orientation.VERTICAL,
+                        18);
                     result_box.set_hexpand (true);
                     result_box.set_vexpand (true);
 
                     if (count == 1) {
                         Gtk.Label label =
-                            new Gtk.Label (_(
-                                "There are not enough history entries to display a graph."
+                        new Gtk.Label (_(
+                            "There are not enough history entries to display a graph."
                             ));
                         label.set_halign (Gtk.Align.START);
                         result_box.append (label);
@@ -1229,7 +1245,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
                     expander_row.set_subtitle (_(
                         "%u history item(s) discovered."
-                    ).printf (count));
+                        ).printf (count));
 
                     history_box.append (result_box);
                 }
@@ -1241,15 +1257,17 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
     // Display device history dialog
     public void on_device_history_action () {
-        if (this.device_list.get_row_at_index (this.selected_device_index) == null) {
+        if (this.device_list.get_row_at_index (this.selected_device_index) ==
+            null) {
             this.main_toast_overlay.add_toast (new Adw.Toast (_(
                 "No device is currently selected."
-            )));
+                )));
             return;
         }
 
         DeviceRow device_row =
-            this.device_list.get_row_at_index (this.selected_device_index) as DeviceRow;
+            this.device_list.get_row_at_index (
+            this.selected_device_index) as DeviceRow;
         DeviceObject device = device_row.device;
 
         if (this.device_history_dialog == null) {
@@ -1258,11 +1276,12 @@ public class Wattage.Window : Adw.ApplicationWindow {
 
         this.device_history_type_combo.set_selected (this.history_type ==
             "charge" ? 1 : 0
-        );
+            );
         this.device_history_timespan_spin.set_value (this.history_timespan);
         this.device_history_resolution_spin.set_value (this.history_resolution);
 
-        this.load_history_widgets (device, this.device_history_main_box, this.device_history_box);
+        this.load_history_widgets (device, this.device_history_main_box,
+            this.device_history_box);
 
         this.device_history_dialog.present (this);
     }
@@ -1279,27 +1298,24 @@ public class Wattage.Window : Adw.ApplicationWindow {
             this.device_list.get_last_child ()) {
             this.device_list.select_row (this.device_list.get_row_at_index (
                 this.selected_device_index + 1
-            ));
+                ));
         }
     }
 
     // Keyboard shortcut select previous device action
     private void on_select_previous_device_action () {
-        if (this.device_list.get_selected_row () != this.device_list.get_first_child ()) {
+        if (this.device_list.get_selected_row () !=
+            this.device_list.get_first_child ()) {
             this.device_list.select_row (this.device_list.get_row_at_index (
                 this.selected_device_index - 1
-            ));
+                ));
         }
     }
 
     // Keyboard shortcut refresh action
-    private void on_refresh_action () {
-        this.load_device_list ();
-    }
+    private void on_refresh_action () {this.load_device_list ();}
 
     // Refresh button clicked action
     [GtkCallback]
-    public void on_refresh_clicked (Gtk.Button _) {
-        this.load_device_list ();
-    }
+    public void on_refresh_clicked (Gtk.Button _) {this.load_device_list ();}
 }
