@@ -654,7 +654,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
         return row;
     }
 
-    private void load_device_list () {
+    private void load_device_list (bool notify = false) {
         uint generation = ++this.load_device_list_generation;
 
         bool is_initial_load = !this.has_loaded_device_list;
@@ -678,6 +678,11 @@ public class Wattage.Window : Adw.ApplicationWindow {
             Idle.add (() => {
                 if (generation != this.load_device_list_generation) {
                     return false;
+                }
+
+                if (notify) {
+                    this.main_toast_overlay.add_toast (new Adw.Toast (load_succeeded ?
+                        _("Device list refreshed.") : _("Failed to refresh device list.")));
                 }
 
                 this.sidebar_spinner.set_visible (false);
@@ -1311,12 +1316,9 @@ public class Wattage.Window : Adw.ApplicationWindow {
         }
     }
 
-    // manual refresh
+    // any manual refresh
     private void on_refresh_action () {
-        this.load_device_list ();
-        this.main_toast_overlay.add_toast (new Adw.Toast (_(
-            "Device list refreshed."
-        )));
+        this.load_device_list (true);
     }
 
     // Refresh button clicked action
