@@ -654,7 +654,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
         return row;
     }
 
-    private void load_device_list () {
+    private void load_device_list (bool notify = false) {
         uint generation = ++this.load_device_list_generation;
 
         bool is_initial_load = !this.has_loaded_device_list;
@@ -678,6 +678,11 @@ public class Wattage.Window : Adw.ApplicationWindow {
             Idle.add (() => {
                 if (generation != this.load_device_list_generation) {
                     return false;
+                }
+
+                if (notify) {
+                    this.main_toast_overlay.add_toast (new Adw.Toast (load_succeeded ?
+                        _("Device list refreshed.") : _("Failed to refresh device list.")));
                 }
 
                 this.sidebar_spinner.set_visible (false);
@@ -739,8 +744,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     }
                 }
 
-                this.device_list_empty_status.set_visible (current_paths.size ==
-                    0);
+                this.device_list_empty_status.set_visible (current_paths.size == 0);
                 if (current_paths.size == 0) {
                     this.device_info_empty_status.set_visible (true);
                     this.device_history_action.set_enabled (false);
@@ -753,8 +757,7 @@ public class Wattage.Window : Adw.ApplicationWindow {
                                             null ? rows_by_path.get (selected_path) : null;
 
                 if (row_to_select == null) {
-                    row_to_select =
-                        this.device_list.get_row_at_index (0) as DeviceRow;
+                    row_to_select = this.device_list.get_row_at_index (0) as DeviceRow;
                 }
 
                 if (row_to_select != null) {
@@ -770,11 +773,9 @@ public class Wattage.Window : Adw.ApplicationWindow {
                     }
 
                     this.selected_device_index = row_to_select.get_index ();
-                    this.selected_device_path =
-                        row_to_select.device.object_path;
+                    this.selected_device_path = row_to_select.device.object_path;
                     this.device_info_empty_status.set_visible (false);
-                    this.device_history_action.set_enabled (
-                        row_to_select.device.has_history);
+                    this.device_history_action.set_enabled (row_to_select.device.has_history);
                 }
 
                 return false;
@@ -1273,22 +1274,18 @@ public class Wattage.Window : Adw.ApplicationWindow {
         }
 
         DeviceRow device_row =
-            this.device_list.get_row_at_index (
-                this.selected_device_index) as DeviceRow;
+            this.device_list.get_row_at_index (this.selected_device_index) as DeviceRow;
         DeviceObject device = device_row.device;
 
         if (this.device_history_dialog == null) {
             this.initialize_device_history_dialog ();
         }
 
-        this.device_history_type_combo.set_selected (this.history_type ==
-            "charge" ? 1 : 0
-        );
+        this.device_history_type_combo.set_selected (this.history_type == "charge" ? 1 : 0);
         this.device_history_timespan_spin.set_value (this.history_timespan);
         this.device_history_resolution_spin.set_value (this.history_resolution);
 
-        this.load_history_widgets (device, this.device_history_main_box,
-            this.device_history_box);
+        this.load_history_widgets (device, this.device_history_main_box, this.device_history_box);
 
         this.device_history_dialog.present (this);
     }
@@ -1319,10 +1316,14 @@ public class Wattage.Window : Adw.ApplicationWindow {
         }
     }
 
-    // Keyboard shortcut refresh action
-    private void on_refresh_action () { this.load_device_list (); }
+    // any manual refresh
+    private void on_refresh_action () {
+        this.load_device_list (true);
+    }
 
     // Refresh button clicked action
     [GtkCallback]
-    public void on_refresh_clicked (Gtk.Button _) { this.load_device_list (); }
+    public void on_refresh_clicked (Gtk.Button _) {
+        on_refresh_action (); // same as shortcut
+    }
 }
