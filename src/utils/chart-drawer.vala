@@ -77,14 +77,10 @@ public class LineGraph {
         double radius = 12;
 
         // Determine min/max
-        double min_x = this.umin_x !=
-                       null ? (double) this.umin_x : xs.get (0);
-        double max_x = this.umax_x !=
-                       null ? (double) this.umax_x : xs.get (0);
-        double min_y = this.umin_y !=
-                       null ? (double) this.umin_y : ys.get (0);
-        double max_y = this.umax_y !=
-                       null ? (double) this.umax_y : ys.get (0);
+        double min_x = this.umin_x != null ? (double) this.umin_x : xs.get (0);
+        double max_x = this.umax_x != null ? (double) this.umax_x : xs.get (0);
+        double min_y = this.umin_y != null ? (double) this.umin_y : ys.get (0);
+        double max_y = this.umax_y != null ? (double) this.umax_y : ys.get (0);
 
         for (int i = 0; i < xs.size; i++) {
             if (this.umin_x == null &&
