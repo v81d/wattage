@@ -1,5 +1,5 @@
 {
-  description = "Monitor the health and status of your power devices.";
+  description = "Monitor the health and status of power devices.";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
@@ -16,11 +16,11 @@
     in {
       packages.default = pkgs.stdenv.mkDerivation {
         pname = "wattage";
-        version = "1.5.2";
+        version = "1.6.0";
         src = ./.;
 
         meta = {
-          description = "Monitor the health and status of your power devices.";
+          description = "Monitor the health and status of power devices.";
           homepage = "https://github.com/v81d/wattage";
           license = pkgs.lib.licenses.gpl3Plus;
           platforms = pkgs.lib.platforms.linux;
