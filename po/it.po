@@ -1,14 +1,14 @@
 # ITALIAN TRANSLATION.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the Wattage package.
-# ALBANO BATTISTELLA <ALBANOBATTISTELLA@GMAIL.COM>, 2025.
+# ALBANO BATTISTELLA <ALBANOBATTISTELLA@GMAIL.COM>, 2025,2026,2027.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Wattage\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-29 22:20-0500\n"
-"PO-Revision-Date: 2026-02-21 19:28+0200\n"
+"PO-Revision-Date: 2027-01-01 19:44+0200\n"
 "Last-Translator: Albano Battistella <albanobattistella@gmail.com>\n"
 "Language-Team: Italian <LL@li.org>\n"
 "Language: it\n"
@@ -17,9 +17,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: data/io.github.v81d.Wattage.desktop.in:2
-#, fuzzy
 msgid "Wattage"
-msgstr "Informazioni su Wattage"
+msgstr "Wattage"
 
 #: data/io.github.v81d.Wattage.desktop.in:3
 #: data/io.github.v81d.Wattage.metainfo.xml.in:7
@@ -468,13 +467,12 @@ msgid "Resolution"
 msgstr "Risoluzione"
 
 #: src/window.vala:685
-#, fuzzy
 msgid "Device list refreshed."
-msgstr "Cronologia del dispositivo"
+msgstr "Elenco dispositivi aggiornati."
 
 #: src/window.vala:685
 msgid "Failed to refresh device list."
-msgstr ""
+msgstr "Impossibile aggiornare l'elenco dei dispositivi."
 
 #: src/window.vala:799
 msgid "General Information"
